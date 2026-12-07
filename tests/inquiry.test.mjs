@@ -107,3 +107,22 @@ test('the local preview answers /api/inquiry without emailing anyone', async t =
   assert.equal(bad.status, 400);
   assert.equal((await fetch(base + '/api/inquiry')).status, 404);
 });
+
+test('a group-buy order is emailed with lots and amounts taken from the site data, not the browser', async () => {
+  const sent = [];
+  const order = extra => good({ kind: '공동구매 주문', message: '', items: [{ id: 'gtm-atitlan-san-jose-typica', bags: 2, price: 1 }, { id: 'col-cauca-juan-martin-gesha', bags: 1 }], ...extra });
+  assert.equal((await handleInquiry(order(), deps(sent))).status, 200);
+  const [mail] = sent;
+  assert.equal(mail.subject, '[공동구매 주문] Test Company');
+  assert.equal(mail.replyTo.address, 'qa@example.invalid');
+  assert.match(mail.text, /과테말라 핀카 산 호세 티피카 워시드 · 2백 \(138kg\) · kg당 13,700원 · 1,890,600원/);
+  assert.match(mail.text, /합계: 3백 · 208kg · 4,130,600원 \(부가세 별도\)/);
+  for (const items of [undefined, [], [{ id: 'unknown', bags: 1 }], [{ id: 'gtm-atitlan-san-jose-typica', bags: 0 }], [{ id: 'gtm-atitlan-san-jose-typica', bags: 99 }],
+    [{ id: 'gtm-atitlan-san-jose-typica', bags: 1.5 }], [{ id: 'gtm-atitlan-san-jose-typica', bags: 1 }, { id: 'gtm-atitlan-san-jose-typica', bags: 1 }]]) {
+    const result = await handleInquiry(order({ items }), deps(sent));
+    assert.equal(result.status, 400);
+    assert.deepEqual(result.body.fields, ['items']);
+  }
+  assert.equal(sent.length, 1);
+  assert.equal((await handleInquiry(order({ consent: false }), deps(sent))).status, 400);
+});

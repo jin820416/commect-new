@@ -17,6 +17,8 @@
 | `scripts/build.mjs` | 공통 헤더·푸터·페이지 템플릿, 언어별 HTML 생성 |
 | `assets/site.css` | 공통 디자인과 반응형 규칙 |
 | `assets/site.js` | 메뉴, 언어 전환, 사진, 등장 애니메이션, 문의 처리 |
+| `content/groupbuy.mjs` | 공동구매 페이지(`/group-buy`, 시험 화면)의 생두와 문구. 생두 정보는 Supabase `commect`의 `products`·`producers`에서 옮겨 적은 것(2026-12-06), 가격은 `offers.price`(cts/lb) × 22.046 × 환율 ÷ 1000을 100원 단위로 반올림한 kg당 원화, 모집 수량·마감일·입고 예정은 지어낸 값 |
+| `assets/groupbuy.js` | 공동구매 페이지의 수량 선택과 주문 담기(브라우저 localStorage에 저장). '주문 신청'을 누르면 연락처를 받아 담은 내용과 함께 `/api/inquiry`로 보내고, 문의와 같은 방식으로 메일이 옴(`lib/inquiry.mjs`. 생두·가격은 서버가 `content/groupbuy.mjs`에서 다시 읽음). 결제 없음 |
 | `api/inquiry.mjs` | Vercel 함수 `POST /api/inquiry`: 문의·브리핑 신청을 Zoho SMTP로 메일 발송(저장하지 않음) |
 | `lib/inquiry.mjs` | 문의 검사와 메일 내용 만들기(함수·미리보기·테스트가 함께 씀) |
 | `scripts/serve.mjs` | 배포 파일만 제공하는 미리보기 서버. `/api/inquiry`는 메일을 보내지 않고 제목만 로그로 남김 |
@@ -31,7 +33,7 @@
 
 ## 주소와 배포
 
-국문은 `/`, `/sourcing`, `/market`, `/about`, `/contact`이고 영문은 `/en` 아래에서 제공합니다. 옛 주소 `/service`·`/process`는 `/sourcing`으로 영구 이동합니다(`vercel.json`, 미리보기 서버도 같게 처리). `.html`과 기존 정책 쿼리 주소도 대응 페이지로 연결됩니다.
+국문은 `/`, `/sourcing`, `/group-buy`(시험 화면, 검색 제외·사이트맵 제외), `/market`, `/about`, `/contact`이고 영문은 `/en` 아래에서 제공합니다. 옛 주소 `/service`·`/process`는 `/sourcing`으로 영구 이동합니다(`vercel.json`, 미리보기 서버도 같게 처리). `.html`과 기존 정책 쿼리 주소도 대응 페이지로 연결됩니다.
 
 Vercel은 `npm run build`로 만든 `dist/`만 공개하도록 설정되어 있습니다. 과거의 `*-original.html`, 이전 물류 경로, 계획서, 테스트, 원고 파일과 사용하지 않는 라이브러리는 배포 결과에 포함되지 않습니다. 루트 폴더 전체를 정적 호스팅에 그대로 올리지 마세요.
 

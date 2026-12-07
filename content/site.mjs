@@ -21,6 +21,7 @@ export const images = {
   specialty: 'photos/drying-canopy.jpg',
   tiles: ['photos/plantation-rows.jpg', 'photos/cupping-dark.jpg', 'photos/trading-desk.jpg', 'photos/port-cranes.jpg'],
   market: 'photos/terminal-multi.jpg',
+  'group-buy': 'photos/green-beans-tray.jpg',
   daily: 'photos/chart-dark.jpg',
   monthly: 'photos/chart-lines.jpg',
   about: 'photos/warehouse-cupping-bw.jpg',
@@ -71,8 +72,8 @@ const formTexts = {
 export const content = {
   ko: {
     locale: 'ko_KR', skip: '본문으로 바로가기', homeLabel: '홈', menuOpen: '메뉴 열기', menuClose: '메뉴 닫기',
-    nav: { sourcing: '생두 소싱', market: '시장 정보', about: '회사 소개', contact: '문의' },
-    titles: { home: '생두 소싱 파트너', sourcing: '생두 소싱', market: '시장 정보', about: '회사 소개', contact: '문의', policy: '이용약관', privacy: '개인정보처리방침', '404': '페이지를 찾을 수 없습니다' },
+    nav: { sourcing: '생두 소싱', 'group-buy': '공동구매', market: '시장 정보', about: '회사 소개', contact: '문의' },
+    titles: { home: '생두 소싱 파트너', sourcing: '생두 소싱', 'group-buy': '공동구매', market: '시장 정보', about: '회사 소개', contact: '문의', policy: '이용약관', privacy: '개인정보처리방침', '404': '페이지를 찾을 수 없습니다' },
     description: '생두 소싱 파트너 COMMECT. 커머셜부터 스페셜티까지, 신뢰와 전문성을 바탕으로 고객의 성공적인 생두 구매를 함께합니다.',
     more: '자세히 보기', contactButton: '문의하기', backHome: '홈으로 돌아가기',
     home: {
@@ -137,8 +138,8 @@ export const content = {
   },
   en: {
     locale: 'en_US', skip: 'Skip to content', homeLabel: 'Home', menuOpen: 'Open menu', menuClose: 'Close menu',
-    nav: { sourcing: 'Sourcing', market: 'Market Insight', about: 'About', contact: 'Contact' },
-    titles: { home: 'Your Green Coffee Sourcing Partner', sourcing: 'Green Coffee Sourcing', market: 'Market Insight', about: 'About', contact: 'Contact', policy: 'Terms of Use', privacy: 'Privacy Policy', '404': 'Page not found' },
+    nav: { sourcing: 'Sourcing', 'group-buy': 'Group Buy', market: 'Market Insight', about: 'About', contact: 'Contact' },
+    titles: { home: 'Your Green Coffee Sourcing Partner', sourcing: 'Green Coffee Sourcing', 'group-buy': 'Group Buy', market: 'Market Insight', about: 'About', contact: 'Contact', policy: 'Terms of Use', privacy: 'Privacy Policy', '404': 'Page not found' },
     description: 'COMMECT, your green coffee sourcing partner. From commercial to specialty coffees, built on trust and expertise.',
     more: 'Learn more', contactButton: 'Contact us', backHome: 'Back to home',
     home: {

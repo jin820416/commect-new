@@ -1,4 +1,4 @@
-// POST /api/inquiry — emails a web inquiry or briefing sign-up to COMMECT (Zoho SMTP).
+// POST /api/inquiry — emails a web inquiry, briefing sign-up or group-buy order to COMMECT (Zoho SMTP).
 // Environment (Vercel project settings): SMTP_USER, SMTP_PASS (secret), INQUIRY_TO;
 // optional SMTP_HOST (default smtp.zoho.com) and SMTP_PORT (default 465).
 import nodemailer from 'nodemailer';

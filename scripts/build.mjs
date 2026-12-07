@@ -2,11 +2,12 @@ import { mkdir, writeFile, cp, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { content, company, images, briefings, briefingCounts } from '../content/site.mjs';
+import { groupbuy } from '../content/groupbuy.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'dist');
-const pages = ['home', 'sourcing', 'market', 'about', 'contact', 'policy', 'privacy', '404'];
-const navPages = ['sourcing', 'market', 'about', 'contact'];
+const pages = ['home', 'sourcing', 'group-buy', 'market', 'about', 'contact', 'policy', 'privacy', '404'];
+const navPages = ['sourcing', 'group-buy', 'market', 'about', 'contact'];
 const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const lines = value => escape(value).replace(/\n/g, '<br class="desktop-break"> ');
 const breaks = value => escape(value).replace(/\n/g, '<br>');   // line breaks kept on every screen
@@ -176,6 +177,78 @@ function market(lang) {
       <div data-reveal>${form(lang, 'subscribe')}</div></div></section>`;
 }
 
+// Group-buy mock-up: sample lots (content/groupbuy.mjs), quantity steppers and an order list
+// kept in the browser (assets/groupbuy.js). No order is sent and there is no payment.
+const buildDay = new Date(Date.now() + 9 * 3600000);   // Korea time
+function lotDeadline(lot) {
+  const d = new Date(buildDay.getTime() + lot.deadlineDays * 86400000);
+  return { iso: d.toISOString().slice(0, 10), short: `${d.getUTCMonth() + 1}.${d.getUTCDate()}` };
+}
+const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key]);
+const comma = n => n.toLocaleString('en-US');
+
+function groupBuy(lang) {
+  const g = groupbuy[lang];
+  const f = content[lang].contact;   // shared form labels and messages
+  const money = n => fill(g.money, { n: comma(n) });
+  const stepper = lot => `<div class="stepper"><button type="button" data-step="-1" aria-label="${g.decrease}">−</button><input type="number" inputmode="numeric" min="1" max="${lot.target - lot.joined}" value="1" aria-label="${escape(lot[lang].name)} ${g.quantity}"><button type="button" data-step="1" aria-label="${g.increase}">+</button></div>`;
+  const lotCard = lot => {
+    const l = lot[lang];
+    const percent = Math.round(lot.joined / lot.target * 100);
+    const deadline = lotDeadline(lot);
+    return `<article class="lot" data-lot="${lot.id}" data-reveal>
+        <div class="lot-media"><img src="${groupbuy.thumbnailBase}${lot.thumbnail}" alt="" loading="lazy" decoding="async" width="600" height="400"></div>
+        <p class="label">${escape(l.origin)}</p><h3>${escape(l.name)}</h3><p class="lot-notes">${escape(l.notes)}</p>
+        <dl class="lot-specs">${[['farm', l.farm], ['variety', l.variety], ['process', l.process], ['grade', lot.grade], ['altitude', lot.altitude], ['arrival', l.arrival]].map(([key, value]) => `<div><dt>${g.specs[key]}</dt><dd>${escape(value || '–')}</dd></div>`).join('')}</dl>
+        <p class="lot-price"><strong>${money(lot.price)}</strong><span>${g.perKg}</span></p><p class="lot-share">${fill(g.bagOf, { kg: lot.packing, price: money(lot.price * lot.packing) })}</p>
+        <div class="lot-progress"><div class="lot-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${lot.target}" aria-valuenow="${lot.joined}" aria-label="${fill(g.progress, lot)}"><span style="width:${percent}%"></span></div>
+          <p><span><strong>${fill(g.progress, lot)}</strong> · ${fill(g.roasters, { n: lot.roasters })}</span><span data-deadline>${fill(g.deadline, { date: deadline.short })} <b data-dday></b></span></p></div>
+        <div class="lot-actions">${stepper(lot)}<button class="button" type="button" data-add>${g.add}</button></div>
+        <p class="lot-status"><span data-lot-status role="status" aria-live="polite"></span><span data-in-cart hidden></span></p>
+      </article>`;
+  };
+  const data = {
+    lots: groupbuy.lots.map(lot => ({ id: lot.id, origin: lot[lang].origin, name: lot[lang].name, thumbnail: groupbuy.thumbnailBase + lot.thumbnail, price: lot.price, packing: lot.packing, max: lot.target - lot.joined, deadline: lotDeadline(lot).iso })),
+    t: {
+      ...Object.fromEntries(['money', 'quantity', 'decrease', 'increase', 'added', 'full', 'inCart', 'remove', 'line', 'totalBagsValue', 'totalKgValue', 'bar', 'closed', 'orderKind', 'orderSubmit', 'orderSuccess'].map(key => [key, g[key]])),
+      ...Object.fromEntries(['sending', 'failure', 'invalid', 'offline', 'busy'].map(key => [key, f[key]])),
+    },
+  };
+  // Contact details for the order; sent with the order list to /api/inquiry by assets/groupbuy.js.
+  const orderForm = `<form class="order-form" data-order-form hidden novalidate>
+              <h3>${escape(g.orderTitle)}</h3>
+              <div class="form-grid">${['company', 'name', 'email', 'phone'].map(key => textField(f, 'order', key, true)).join('')}</div>
+              <div class="form-trap" aria-hidden="true"><label for="order-website">Website</label><input id="order-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+              <div class="form-consent"><label><input type="checkbox" name="consent" required><span>${g.orderConsent}</span></label><a href="${route(lang, 'privacy')}#collection">${f.privacyLink}</a></div>
+              <div class="form-submit"><button class="button" type="submit" data-submit>${arrow}<span>${g.orderSubmit}</span></button></div>
+            </form>`;
+  return `${pageHero(images['group-buy'], g.title, g.text)}
+    <section class="section groupbuy" data-groupbuy><div class="container">
+      <div class="shop">
+        <div class="shop-main"><div data-reveal><h2 class="section-title">${escape(g.listTitle)}</h2><p class="lead">${escape(g.listText)}</p></div>
+          <div class="lots">${groupbuy.lots.map(lotCard).join('')}</div></div>
+        <aside class="cart" id="cart" aria-labelledby="cart-title"><h2 id="cart-title">${escape(g.cartTitle)}</h2>
+          <p class="cart-empty" data-cart-empty>${escape(g.cartEmpty)}</p>
+          <ul class="cart-items" data-cart-items></ul>
+          <div class="cart-summary" data-cart-summary hidden>
+            <dl><div><dt>${g.totalBags}</dt><dd data-total-bags></dd></div><div><dt>${g.totalKg}</dt><dd data-total-kg></dd></div><div class="cart-total"><dt>${g.totalAmount}</dt><dd data-total-amount></dd></div></dl>
+            <p class="cart-vat">${escape(g.vat)}</p>
+            <button class="button" type="button" data-checkout>${arrow}<span>${g.checkout}</span></button>
+            ${orderForm}
+            <button class="cart-clear" type="button" data-clear>${g.clear}</button>
+          </div>
+          <p class="cart-status" id="order-status" data-cart-status role="status" aria-live="polite" tabindex="-1"></p>
+          <noscript><p class="cart-empty">${content[lang].contact.noScript}</p></noscript>
+        </aside>
+      </div>
+    </div></section>
+    <section class="section section-tinted"><div class="container"><h2 class="section-title" data-reveal>${escape(g.stepsTitle)}</h2>
+      <ol class="steps" data-reveal-group>${g.steps.map(([title, text], i) => `<li class="step" data-reveal><span class="step-number">${String(i + 1).padStart(2, '0')}</span><h3>${escape(title)}</h3><p>${escape(text)}</p></li>`).join('')}</ol></div></section>
+    ${contactBand(lang)}
+    <a class="cart-bar" href="#cart" data-cart-bar hidden><span></span>${arrow}</a>
+    <script type="application/json" id="groupbuy-data">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
+}
+
 function about(lang) {
   const c = content[lang];
   const h = c.home;
@@ -219,7 +292,7 @@ function notFound(lang) {
 
 function document(lang, page) {
   const c = content[lang];
-  const renderers = { home, sourcing, market, about, contact: contactPage, policy: legal, privacy: legal, '404': notFound };
+  const renderers = { home, sourcing, 'group-buy': groupBuy, market, about, contact: contactPage, policy: legal, privacy: legal, '404': notFound };
   const body = renderers[page](lang, page);
   const title = page === 'home' ? `COMMECT | ${c.titles.home}` : `${c.titles[page]} | COMMECT`;
   const image = img(images[page] || images.home);
@@ -233,10 +306,10 @@ function document(lang, page) {
 ${['ko', 'en'].map(l => `<link rel="alternate" hreflang="${l}" href="${company.origin}${route(l, page)}">`).join('')}
 <link rel="alternate" hreflang="x-default" href="${company.origin}${route('ko', page)}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="COMMECT"><meta property="og:locale" content="${c.locale}"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(c.description)}"><meta property="og:url" content="${company.origin}${route(lang, page)}"><meta property="og:image" content="${company.origin}${image}">
-${['policy', 'privacy', '404'].includes(page) ? '<meta name="robots" content="noindex,follow">' : ''}
+${['policy', 'privacy', '404', 'group-buy'].includes(page) ? '<meta name="robots" content="noindex,follow">' : ''}
 <meta name="theme-color" content="#072340"><link rel="icon" type="image/svg+xml" sizes="any" href="/images/favicon.svg">
 <link rel="preload" href="/vendor/fonts/${lang === 'en' ? 'inter/InterVariable.woff2' : 'pretendard/web/variable/woff2/PretendardVariable.woff2'}" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css"><script src="/assets/site.js" defer></script></head>
+<link rel="stylesheet" href="/assets/site.css"><script src="/assets/site.js" defer></script>${page === 'group-buy' ? '<script src="/assets/groupbuy.js" defer></script>' : ''}</head>
 <body class="page-${page}" data-locale="${lang}">${header(lang, page, ['policy', 'privacy', '404'].includes(page))}<main id="main">${body}</main>${footer(lang)}${client}</body></html>\n`.replace(/[\t ]+$/gm, '');
 }
 
@@ -264,7 +337,7 @@ for (const file of fontFiles) {
   await mkdir(path.dirname(path.join(out, 'vendor/fonts', file)), { recursive: true });
   await cp(path.join(root, 'vendor/fonts', file), path.join(out, 'vendor/fonts', file));
 }
-const sitemap = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['ko', 'en'].flatMap(l => pages.filter(p => !['404', 'policy', 'privacy'].includes(p)).map(p => `<url><loc>${company.origin}${route(l, p)}</loc></url>`)).join('')}</urlset>\n`;
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['ko', 'en'].flatMap(l => pages.filter(p => !['404', 'policy', 'privacy', 'group-buy'].includes(p)).map(p => `<url><loc>${company.origin}${route(l, p)}</loc></url>`)).join('')}</urlset>\n`;
 for (const base of [root, out]) {
   await writeFile(path.join(base, 'sitemap.xml'), sitemap);
   await writeFile(path.join(base, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${company.origin}/sitemap.xml\n`);

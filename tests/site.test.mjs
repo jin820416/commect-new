@@ -7,7 +7,7 @@ import { createSiteServer } from '../scripts/serve.mjs';
 import { content, briefings, briefingCounts } from '../content/site.mjs';
 
 const root = path.resolve('dist');
-const pageNames = ['index', 'sourcing', 'market', 'about', 'contact', 'policy', 'privacy', '404'];
+const pageNames = ['index', 'sourcing', 'group-buy', 'market', 'about', 'contact', 'policy', 'privacy', '404'];
 const files = ['ko', 'en'].flatMap(lang => pageNames.map(page => ({ lang, page, file: `${lang === 'en' ? 'en/' : ''}${page}.html` })));
 function hrefFile(href) {
   const url = new URL(href, 'https://www.commect.ai');
@@ -48,7 +48,7 @@ test('clean URLs, legacy query links and retired routes return the expected resu
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   t.after(() => { server.closeAllConnections(); server.close(); });
   const base = `http://127.0.0.1:${server.address().port}`;
-  for (const url of ['/', '/sourcing', '/market', '/about', '/contact', '/policy', '/privacy', '/en', '/en/sourcing', '/en/market', '/en/about', '/en/contact', '/en/policy', '/en/privacy']) {
+  for (const url of ['/', '/sourcing', '/group-buy', '/en/group-buy', '/market', '/about', '/contact', '/policy', '/privacy', '/en', '/en/sourcing', '/en/market', '/en/about', '/en/contact', '/en/policy', '/en/privacy']) {
     const response = await fetch(base + url);
     assert.equal(response.status, 200, url);
     assert.match(response.headers.get('content-type'), /text\/html/);
