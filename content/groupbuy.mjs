@@ -13,7 +13,8 @@
 const rate = 1319.85;
 const wonPerKg = offer => Math.round(offer * 22.046 * rate / 1000 / 100) * 100;
 
-// closed: true closes every lot. The cards show "마감" with the controls disabled, and the server
+// closed: true closes every lot. The cards show "마감" with the controls disabled and hide the
+// progress (bags joined, roasters, deadline), and the server
 // refuses orders (lib/inquiry.mjs). [2026-12-28]
 export const groupbuy = {
   closed: true,

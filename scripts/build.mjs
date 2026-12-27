@@ -202,7 +202,7 @@ function groupBuy(lang) {
         <p class="label">${escape(l.origin)}</p><h3>${escape(l.name)}</h3><p class="lot-notes">${escape(l.notes)}</p>
         <dl class="lot-specs">${[['farm', l.farm], ['variety', l.variety], ['process', l.process], ['grade', lot.grade], ['altitude', lot.altitude], ['arrival', l.arrival]].map(([key, value]) => `<div><dt>${g.specs[key]}</dt><dd>${escape(value || '–')}</dd></div>`).join('')}</dl>
         <p class="lot-price"><strong>${money(lot.price)}</strong><span>${g.perKg}</span></p><p class="lot-share">${fill(g.bagOf, { kg: lot.packing, price: money(lot.price * lot.packing) })}</p>
-        <div class="lot-progress"><div class="lot-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${lot.target}" aria-valuenow="${lot.joined}" aria-label="${fill(g.progress, lot)}"><span style="width:${percent}%"></span></div>
+        <div class="lot-progress"${shut ? ' hidden' : ''}><div class="lot-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${lot.target}" aria-valuenow="${lot.joined}" aria-label="${fill(g.progress, lot)}"><span style="width:${percent}%"></span></div>
           <p><span><strong>${fill(g.progress, lot)}</strong> · ${fill(g.roasters, { n: lot.roasters })}</span><span data-deadline>${shut ? g.closed : `${fill(g.deadline, { date: deadline.short })} <b data-dday></b>`}</span></p></div>
         <div class="lot-actions">${shut ? stepper(lot).replace(/<(button|input) /g, '<$1 disabled ') : stepper(lot)}<button class="button" type="button" data-add${shut ? ' disabled' : ''}>${shut ? g.closed : g.add}</button></div>
         <p class="lot-status"><span data-lot-status role="status" aria-live="polite"></span><span data-in-cart hidden></span></p>
