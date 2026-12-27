@@ -13,7 +13,7 @@
   const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key]);
   const money = n => fill(t.money, { n: number(n) });
   const now = Date.now();
-  const closed = lot => new Date(`${lot.deadline}T23:59:59+09:00`).getTime() < now;
+  const closed = lot => lot.closed || new Date(`${lot.deadline}T23:59:59+09:00`).getTime() < now;
   const room = lot => closed(lot) ? 0 : lot.max;
 
   function load() {
@@ -119,6 +119,7 @@
     if (closed(lot)) {
       card.querySelector('[data-deadline]').textContent = t.closed;
       card.querySelectorAll('button, input').forEach(control => { control.disabled = true; });
+      add.textContent = t.closed;
       return;
     }
     const days = Math.floor((new Date(`${lot.deadline}T23:59:59+09:00`).getTime() - now) / 86400000);

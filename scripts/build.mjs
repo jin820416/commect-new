@@ -196,19 +196,20 @@ function groupBuy(lang) {
     const l = lot[lang];
     const percent = Math.round(lot.joined / lot.target * 100);
     const deadline = lotDeadline(lot);
+    const shut = groupbuy.closed;
     return `<article class="lot" data-lot="${lot.id}" data-reveal>
         <div class="lot-media"><img src="${groupbuy.thumbnailBase}${lot.thumbnail}" alt="" loading="lazy" decoding="async" width="600" height="400"></div>
         <p class="label">${escape(l.origin)}</p><h3>${escape(l.name)}</h3><p class="lot-notes">${escape(l.notes)}</p>
         <dl class="lot-specs">${[['farm', l.farm], ['variety', l.variety], ['process', l.process], ['grade', lot.grade], ['altitude', lot.altitude], ['arrival', l.arrival]].map(([key, value]) => `<div><dt>${g.specs[key]}</dt><dd>${escape(value || '–')}</dd></div>`).join('')}</dl>
         <p class="lot-price"><strong>${money(lot.price)}</strong><span>${g.perKg}</span></p><p class="lot-share">${fill(g.bagOf, { kg: lot.packing, price: money(lot.price * lot.packing) })}</p>
         <div class="lot-progress"><div class="lot-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${lot.target}" aria-valuenow="${lot.joined}" aria-label="${fill(g.progress, lot)}"><span style="width:${percent}%"></span></div>
-          <p><span><strong>${fill(g.progress, lot)}</strong> · ${fill(g.roasters, { n: lot.roasters })}</span><span data-deadline>${fill(g.deadline, { date: deadline.short })} <b data-dday></b></span></p></div>
-        <div class="lot-actions">${stepper(lot)}<button class="button" type="button" data-add>${g.add}</button></div>
+          <p><span><strong>${fill(g.progress, lot)}</strong> · ${fill(g.roasters, { n: lot.roasters })}</span><span data-deadline>${shut ? g.closed : `${fill(g.deadline, { date: deadline.short })} <b data-dday></b>`}</span></p></div>
+        <div class="lot-actions">${shut ? stepper(lot).replace(/<(button|input) /g, '<$1 disabled ') : stepper(lot)}<button class="button" type="button" data-add${shut ? ' disabled' : ''}>${shut ? g.closed : g.add}</button></div>
         <p class="lot-status"><span data-lot-status role="status" aria-live="polite"></span><span data-in-cart hidden></span></p>
       </article>`;
   };
   const data = {
-    lots: groupbuy.lots.map(lot => ({ id: lot.id, origin: lot[lang].origin, name: lot[lang].name, thumbnail: groupbuy.thumbnailBase + lot.thumbnail, price: lot.price, packing: lot.packing, max: lot.target - lot.joined, deadline: lotDeadline(lot).iso })),
+    lots: groupbuy.lots.map(lot => ({ id: lot.id, origin: lot[lang].origin, name: lot[lang].name, thumbnail: groupbuy.thumbnailBase + lot.thumbnail, price: lot.price, packing: lot.packing, max: lot.target - lot.joined, deadline: lotDeadline(lot).iso, closed: Boolean(groupbuy.closed) })),
     t: {
       ...Object.fromEntries(['money', 'quantity', 'decrease', 'increase', 'added', 'full', 'inCart', 'remove', 'line', 'totalBagsValue', 'totalKgValue', 'bar', 'closed', 'orderKind', 'orderSubmit', 'orderSuccess'].map(key => [key, g[key]])),
       ...Object.fromEntries(['sending', 'failure', 'invalid', 'offline', 'busy'].map(key => [key, f[key]])),

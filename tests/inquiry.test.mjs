@@ -108,7 +108,8 @@ test('the local preview answers /api/inquiry without emailing anyone', async t =
   assert.equal((await fetch(base + '/api/inquiry')).status, 404);
 });
 
-test('a group-buy order is emailed with lots and amounts taken from the site data, not the browser', async () => {
+// Skipped while groupbuy.closed is true; turn it back on when lots reopen.
+test.skip('a group-buy order is emailed with lots and amounts taken from the site data, not the browser', async () => {
   const sent = [];
   const order = extra => good({ kind: '공동구매 주문', message: '', items: [{ id: 'gtm-atitlan-san-jose-typica', bags: 2, price: 1 }, { id: 'col-cauca-juan-martin-gesha', bags: 1 }], ...extra });
   assert.equal((await handleInquiry(order(), deps(sent))).status, 200);
@@ -125,4 +126,12 @@ test('a group-buy order is emailed with lots and amounts taken from the site dat
   }
   assert.equal(sent.length, 1);
   assert.equal((await handleInquiry(order({ consent: false }), deps(sent))).status, 400);
+});
+
+test('while the group buy is closed, every order is refused', async () => {
+  const sent = [];
+  const result = await handleInquiry(good({ kind: '공동구매 주문', message: '', items: [{ id: 'gtm-atitlan-san-jose-typica', bags: 1 }] }), deps(sent));
+  assert.equal(result.status, 400);
+  assert.deepEqual(result.body.fields, ['items']);
+  assert.equal(sent.length, 0);
 });
