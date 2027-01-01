@@ -310,7 +310,8 @@ ${['ko', 'en'].map(l => `<link rel="alternate" hreflang="${l}" href="${company.o
 ${['policy', 'privacy', '404', 'group-buy'].includes(page) ? '<meta name="robots" content="noindex,follow">' : ''}
 <meta name="theme-color" content="#072340"><link rel="icon" type="image/svg+xml" sizes="any" href="/images/favicon.svg">
 <link rel="preload" href="/vendor/fonts/${lang === 'en' ? 'inter/InterVariable.woff2' : 'pretendard/web/variable/woff2/PretendardVariable.woff2'}" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css"><script src="/assets/site.js" defer></script>${page === 'group-buy' ? '<script src="/assets/groupbuy.js" defer></script>' : ''}</head>
+<link rel="stylesheet" href="/assets/site.css"><script src="/assets/site.js" defer></script>${page === 'group-buy' ? '<script src="/assets/groupbuy.js" defer></script>' : ''}
+<script defer src="/_vercel/insights/script.js"></script></head>
 <body class="page-${page}" data-locale="${lang}">${header(lang, page, ['policy', 'privacy', '404'].includes(page))}<main id="main">${body}</main>${footer(lang)}${client}</body></html>\n`.replace(/[\t ]+$/gm, '');
 }
 

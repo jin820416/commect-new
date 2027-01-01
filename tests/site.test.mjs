@@ -24,8 +24,10 @@ test('all bilingual pages, internal targets and assets are present in the public
     assert.doesNotMatch(html, /<br class="desktop-break">\S/, `${file}: mobile line-break separator`);
     assert.doesNotMatch(html, /보세물류|파렛타이징|수탁 프로세스|파트너쉽|네트워크로 부터|전세계|mailto:jin\.kim|href="#"/);
     assert.match(html, /href="mailto:sales@commect\.ai"/);
+    assert.equal(html.split('<script defer src="/_vercel/insights/script.js"></script>').length, 2, file);
     for (const match of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
       const href = match[1];
+      if (href === "/_vercel/insights/script.js") continue; // Served by Vercel.
       if (/^(?:https?:|mailto:|tel:|#)/.test(href)) continue;
       await access(path.join(root, hrefFile(href)));
       const hash = new URL(href, 'https://www.commect.ai').hash;
